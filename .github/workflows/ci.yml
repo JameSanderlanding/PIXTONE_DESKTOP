@@ -58,3 +58,44 @@ jobs:
             target/release/pixton.exe
             LICENSE
           if-no-files-found: error
+
+  ubuntu-build:
+    name: Build on Ubuntu (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libasound2-dev \
+            libx11-dev libxkbcommon-dev libgl1-mesa-dev \
+            libwayland-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libfontconfig1-dev
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Assemble release binary
+        run: cargo build --release
+
+      - name: Verify binary
+        run: test -x target/release/pixton && file target/release/pixton
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixton-linux-x64
+          path: |
+            target/release/pixton
+            LICENSE
+          if-no-files-found: error
