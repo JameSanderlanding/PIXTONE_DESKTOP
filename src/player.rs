@@ -204,16 +204,15 @@ impl PixtonApp {
                             // Название: если не влезает — бегущая строка,
                             // как в мини-плеере на главном экране.
                             let title_rect = ui
-                                .allocate_exact_size(
-                                    Vec2::new(cover_size, 32.0),
-                                    Sense::hover(),
-                                )
+                                .allocate_exact_size(Vec2::new(cover_size, 32.0), Sense::hover())
                                 .0;
                             let title = track.effective_title();
                             let title_font = FontId::new(26.0, display.clone());
-                            let galley =
-                                ui.painter()
-                                    .layout_no_wrap(title.clone(), title_font, palette.text);
+                            let galley = ui.painter().layout_no_wrap(
+                                title.clone(),
+                                title_font,
+                                palette.text,
+                            );
                             let overflow = (galley.size().x - title_rect.width()).max(0.0);
                             let mut offset = 0.0;
                             if overflow > 1.0 {

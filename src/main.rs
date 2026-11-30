@@ -8,8 +8,8 @@ mod dict;
 mod dsp;
 mod eq_source;
 mod i18n;
-mod metadata;
 mod media_keys;
+mod metadata;
 mod online;
 mod player;
 mod query_text;
@@ -41,10 +41,9 @@ pub(crate) fn install_fonts(ctx: &egui::Context) {
         ("grotesk", include_bytes!("../assets/fonts/grotesk.ttf")),
     ];
     for (name, bytes) in bundled {
-        fonts.font_data.insert(
-            name.to_string(),
-            egui::FontData::from_static(bytes).into(),
-        );
+        fonts
+            .font_data
+            .insert(name.to_string(), egui::FontData::from_static(bytes).into());
         fonts
             .families
             .entry(egui::FontFamily::Name(name.into()))

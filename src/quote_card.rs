@@ -81,9 +81,7 @@ pub fn load_font(path: &std::path::Path) -> Option<FontArc> {
 
 /// Загружает шрифт из памяти — для шрифтов, вшитых в бинарник.
 pub fn load_font_bytes(bytes: &[u8]) -> Option<FontArc> {
-    FontVec::try_from_vec(bytes.to_vec())
-        .ok()
-        .map(FontArc::new)
+    FontVec::try_from_vec(bytes.to_vec()).ok().map(FontArc::new)
 }
 
 /// Есть ли в шрифте глиф для символа.

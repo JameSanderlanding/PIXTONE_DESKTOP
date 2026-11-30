@@ -255,17 +255,14 @@ pub fn icon_painter(painter: &egui::Painter, rect: Rect, icon: Icon, color: Colo
         Icon::Repeat | Icon::RepeatOne => {
             // Мобильная иконка Glyph.Repeat: незамкнутая дуга (290°) и
             // стрелка-шеврон сверху справа. Центр и радиус — из мобильной версии.
-            let cx = center.x + (12.0 - 12.0) / 12.0 * r;
-            let cy = center.y + (12.0 - 12.0) / 12.0 * r;
+            let cx = center.x;
+            let cy = center.y;
             let radius = 7.5 / 12.0 * r;
             // Дуга от -55° на 290° (в экранных координатах Y растёт вниз).
             let start = (-55.0_f32).to_radians();
             let sweep = 290.0_f32.to_radians();
             let steps = 28;
-            let mut prev = Pos2::new(
-                cx + radius * start.cos(),
-                cy + radius * start.sin(),
-            );
+            let mut prev = Pos2::new(cx + radius * start.cos(), cy + radius * start.sin());
             for i in 1..=steps {
                 let angle = start + sweep * (i as f32 / steps as f32);
                 let point = Pos2::new(cx + radius * angle.cos(), cy + radius * angle.sin());

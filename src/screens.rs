@@ -31,7 +31,13 @@ pub(crate) fn title_text(lang: Lang, key: &str) -> String {
     spaced(&tr(lang, key).to_uppercase())
 }
 
-pub(crate) fn text_clipped(painter: &egui::Painter, rect: Rect, text: &str, font: FontId, color: Color32) {
+pub(crate) fn text_clipped(
+    painter: &egui::Painter,
+    rect: Rect,
+    text: &str,
+    font: FontId,
+    color: Color32,
+) {
     if rect.width() <= 1.0 {
         return;
     }

@@ -31,7 +31,6 @@ pub struct Player {
     fx: Arc<Mutex<FxChain>>,
 }
 
-
 /// Имя текущего устройства вывода по умолчанию, если система его сообщает.
 fn default_device_name() -> Option<String> {
     use cpal::traits::{DeviceTrait, HostTrait};
