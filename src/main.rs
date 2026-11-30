@@ -33,19 +33,18 @@ pub fn user_fonts_dir() -> std::path::PathBuf {
 /// Устанавливает встроенные шрифты плюс все пользовательские файлы из каталога шрифтов.
 pub(crate) fn install_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
-    let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/fonts");
-    let bundled = [
-        ("doto", base.join("doto.ttf")),
-        ("pixel", base.join("pixelify.ttf")),
-        ("grotesk", base.join("grotesk.ttf")),
+    // Шрифты вшиты в бинарник: приложение не зависит от папки assets
+    // и работает на любом компьютере после копирования одного exe.
+    let bundled: [(&str, &[u8]); 3] = [
+        ("doto", include_bytes!("../assets/fonts/doto.ttf")),
+        ("pixel", include_bytes!("../assets/fonts/pixelify.ttf")),
+        ("grotesk", include_bytes!("../assets/fonts/grotesk.ttf")),
     ];
-    for (name, path) in bundled {
-        let Ok(bytes) = std::fs::read(&path) else {
-            continue;
-        };
-        fonts
-            .font_data
-            .insert(name.to_string(), egui::FontData::from_owned(bytes).into());
+    for (name, bytes) in bundled {
+        fonts.font_data.insert(
+            name.to_string(),
+            egui::FontData::from_static(bytes).into(),
+        );
         fonts
             .families
             .entry(egui::FontFamily::Name(name.into()))
@@ -200,8 +199,9 @@ fn main() -> eframe::Result<()> {
         let artist = parts.get(2).copied().unwrap_or("");
         let artwork = parts.get(3).copied().filter(|p| !p.is_empty());
         let out = parts.get(4).copied().unwrap_or("quote-card.png");
-        let font = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/fonts/doto.ttf");
-        let Some(font) = crate::quote_card::load_font(&font) else {
+        // Шрифт вшит в бинарник — диагностика работает без папки assets.
+        let font_bytes: &[u8] = include_bytes!("../assets/fonts/doto.ttf");
+        let Some(font) = crate::quote_card::load_font_bytes(font_bytes) else {
             eprintln!("шрифт не загрузился");
             return Ok(());
         };

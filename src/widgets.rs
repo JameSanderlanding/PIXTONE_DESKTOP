@@ -798,15 +798,26 @@ pub fn license_row(
 /// Имя открытой лицензии и её текст — показываются в отдельном окне.
 static OPEN_LICENSE: std::sync::Mutex<Option<(String, String)>> = std::sync::Mutex::new(None);
 
-/// Открывает текст лицензии из `assets/licenses`.
+/// Открывает текст лицензии. Файлы вшиты в бинарник через `include_str!`,
+/// поэтому лицензии доступны на любом компьютере без папки `assets`.
 pub fn open_license(name: &str, asset: &str) {
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("assets")
-        .join(asset);
-    let text = std::fs::read_to_string(&file)
-        .unwrap_or_else(|_| format!("Не удалось прочитать файл лицензии: {}", file.display()));
+    let text = match asset {
+        "licenses/Apache-2.0.txt" => include_str!("../assets/licenses/Apache-2.0.txt"),
+        "licenses/MIT.txt" => include_str!("../assets/licenses/MIT.txt"),
+        "licenses/OFL-Doto.txt" => include_str!("../assets/licenses/OFL-Doto.txt"),
+        "licenses/OFL-PixelifySans.txt" => {
+            include_str!("../assets/licenses/OFL-PixelifySans.txt")
+        }
+        "licenses/OFL-SpaceGrotesk.txt" => {
+            include_str!("../assets/licenses/OFL-SpaceGrotesk.txt")
+        }
+        "licenses/THIRD_PARTY_NOTICES.txt" => {
+            include_str!("../assets/licenses/THIRD_PARTY_NOTICES.txt")
+        }
+        _ => "Не удалось прочитать файл лицензии",
+    };
     if let Ok(mut slot) = OPEN_LICENSE.lock() {
-        *slot = Some((name.to_string(), text));
+        *slot = Some((name.to_string(), text.to_string()));
     }
 }
 

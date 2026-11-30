@@ -1630,7 +1630,7 @@ impl PixtonApp {
     }
 
     /// Путь к файлу шрифта для роли или имени пользовательского шрифта.
-    fn quote_font_path(&self, id: &str) -> Option<std::path::PathBuf> {
+    fn quote_font_path(&self, id: &str) -> Option<Vec<u8>> {
         match id {
             "body" => self.resolve_font_path(&self.prefs.font_body),
             "display" => self.resolve_font_path(&self.prefs.font_display),
@@ -1640,36 +1640,31 @@ impl PixtonApp {
         }
     }
 
-    /// Ищет файл шрифта: встроенный в `assets/fonts` или в каталоге пользователя.
-    fn resolve_font_path(&self, id: &str) -> Option<std::path::PathBuf> {
-        let bundled = match id {
-            "doto" => Some("doto.ttf"),
-            "pixel" => Some("pixelify.ttf"),
-            "grotesk" => Some("grotesk.ttf"),
+    /// Отдаёт байты шрифта: встроенные идут из бинарника, остальные — с диска.
+    /// Встроенные не зависят от папки `assets`, поэтому работают после установки.
+    fn resolve_font_path(&self, id: &str) -> Option<Vec<u8>> {
+        let bundled: Option<&'static [u8]> = match id {
+            "doto" => Some(include_bytes!("../assets/fonts/doto.ttf")),
+            "pixel" => Some(include_bytes!("../assets/fonts/pixelify.ttf")),
+            "grotesk" => Some(include_bytes!("../assets/fonts/grotesk.ttf")),
             _ => None,
         };
-        if let Some(file) = bundled {
-            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("assets/fonts")
-                .join(file);
-            if path.exists() {
-                return Some(path);
-            }
+        if let Some(bytes) = bundled {
+            return Some(bytes.to_vec());
         }
-        // Пользовательский шрифт или системный — ищем по имени файла.
+        // Пользовательский шрифт — из каталога приложения.
         let dir = crate::user_fonts_dir();
         for ext in ["ttf", "otf", "ttc"] {
             let path = dir.join(format!("{id}.{ext}"));
-            if path.exists() {
-                return Some(path);
+            if let Ok(bytes) = std::fs::read(&path) {
+                return Some(bytes);
             }
         }
-        // Системный шрифт Windows как последний вариант.
+        // Системный шрифт как последний вариант.
         if id == "system" {
             for candidate in ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf"] {
-                let path = std::path::PathBuf::from(candidate);
-                if path.exists() {
-                    return Some(path);
+                if let Ok(bytes) = std::fs::read(candidate) {
+                    return Some(bytes);
                 }
             }
         }
@@ -1683,11 +1678,11 @@ impl PixtonApp {
         track: &Track,
         size: crate::quote_card::QuoteSize,
     ) -> Option<image::RgbaImage> {
-        let quote_path = self.quote_font_path(&self.prefs.quote_font)?;
+        let quote_bytes = self.quote_font_path(&self.prefs.quote_font)?;
         let title_id = self.prefs.font_display.clone();
-        let title_path = self.resolve_font_path(&title_id)?;
-        let quote_font = crate::quote_card::load_font(&quote_path)?;
-        let title_font = crate::quote_card::load_font(&title_path)?;
+        let title_bytes = self.resolve_font_path(&title_id)?;
+        let quote_font = crate::quote_card::load_font_bytes(&quote_bytes)?;
+        let title_font = crate::quote_card::load_font_bytes(&title_bytes)?;
         // Запасные шрифты: в Doto и Grotesk нет кириллицы, в Pixelify — CJK.
         // Берём набор, где глифы точно есть, иначе вместо букв будут квадраты.
         let mut fallbacks: Vec<ab_glyph::FontArc> = Vec::new();
@@ -1706,8 +1701,8 @@ impl PixtonApp {
         }
         // Дополнительно — пользовательские шрифты (могут содержать кириллицу).
         for name in self.user_fonts() {
-            if let Some(path) = self.resolve_font_path(&name) {
-                if let Some(font) = crate::quote_card::load_font(&path) {
+            if let Some(bytes) = self.resolve_font_path(&name) {
+                if let Some(font) = crate::quote_card::load_font_bytes(&bytes) {
                     fallbacks.push(font);
                 }
             }

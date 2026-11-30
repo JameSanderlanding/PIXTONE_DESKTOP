@@ -79,6 +79,13 @@ pub fn load_font(path: &std::path::Path) -> Option<FontArc> {
     FontVec::try_from_vec(bytes).ok().map(FontArc::new)
 }
 
+/// Загружает шрифт из памяти — для шрифтов, вшитых в бинарник.
+pub fn load_font_bytes(bytes: &[u8]) -> Option<FontArc> {
+    FontVec::try_from_vec(bytes.to_vec())
+        .ok()
+        .map(FontArc::new)
+}
+
 /// Есть ли в шрифте глиф для символа.
 fn has_glyph(font: &FontArc, ch: char) -> bool {
     font.glyph_id(ch).0 != 0
@@ -448,8 +455,9 @@ mod tests {
     use super::*;
 
     fn test_font() -> FontArc {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/fonts/doto.ttf");
-        load_font(&path).expect("встроенный шрифт должен читаться")
+        // Шрифт вшит в бинарник — тест не зависит от рабочей папки.
+        let bytes: &[u8] = include_bytes!("../assets/fonts/doto.ttf");
+        load_font_bytes(bytes).expect("встроенный шрифт должен читаться")
     }
 
     #[test]
