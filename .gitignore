@@ -1,0 +1,21 @@
+# Сборка Rust
+/target
+
+# Логи и диагностика
+*.log
+
+# Отчёты, которые лежат только локально на рабочем столе
+/report.md
+/Report.md
+
+# Локальные настройки редакторов и ОС
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Локальные файлы окружения Rust
+local.properties
