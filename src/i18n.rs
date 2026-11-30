@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Lang {
-    #[default]
     Ru,
+    #[default]
     En,
     De,
     Fr,
@@ -43,12 +43,13 @@ impl Lang {
 
     pub fn from_code(code: &str) -> Lang {
         match code {
-            "en" => Lang::En,
+            "ru" => Lang::Ru,
             "de" => Lang::De,
             "fr" => Lang::Fr,
             "zh" => Lang::Zh,
             "ja" => Lang::Ja,
-            _ => Lang::Ru,
+            // Неизвестный код — английский как язык по умолчанию.
+            _ => Lang::En,
         }
     }
 
@@ -470,4 +471,27 @@ pub fn tr<'a>(lang: Lang, key: &'a str) -> Cow<'a, str> {
 
 pub fn upper(lang: Lang, key: &str) -> String {
     tr(lang, key).to_uppercase()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_language_is_english() {
+        // Программа должна изначально запускаться на английском.
+        assert_eq!(Lang::default(), Lang::En);
+        assert_eq!(Lang::from_code(""), Lang::En);
+        assert_eq!(Lang::from_code("unknown"), Lang::En);
+        // Явные коды продолжают работать.
+        assert_eq!(Lang::from_code("ru"), Lang::Ru);
+        assert_eq!(Lang::from_code("en"), Lang::En);
+    }
+
+    #[test]
+    fn english_translation_is_applied() {
+        assert_eq!(tr(Lang::En, "ПОИСК"), "SEARCH");
+        // Русский возвращает ключ как есть.
+        assert_eq!(tr(Lang::Ru, "ПОИСК"), "ПОИСК");
+    }
 }

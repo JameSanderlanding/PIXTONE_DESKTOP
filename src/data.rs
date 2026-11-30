@@ -575,7 +575,7 @@ impl Default for Prefs {
             preset: "glyph".into(),
             palette: crate::theme::Palette::default().colors(),
             custom_presets: Vec::new(),
-            language: "ru".into(),
+            language: "en".into(),
             font_body: "grotesk".into(),
             font_display: "doto".into(),
             font_brand: "doto".into(),
