@@ -471,10 +471,16 @@ impl PixtonApp {
 
         section_title(ui, &tr(lang, "СВОИ ШРИФТЫ"), &palette);
         ui.add_space(6.0);
-        if glyph_button(ui, &tr(lang, "ЗАГРУЗИТЬ ШРИФТ"), 10.0, &palette, true, true).clicked()
-        {
-            install = true;
-        }
+        let mut reset = false;
+        ui.horizontal(|ui| {
+            if glyph_button(ui, &tr(lang, "ЗАГРУЗИТЬ ШРИФТ"), 10.0, &palette, true, true).clicked()
+            {
+                install = true;
+            }
+            if glyph_button(ui, &tr(lang, "СБРОС"), 10.0, &palette, false, true).clicked() {
+                reset = true;
+            }
+        });
         ui.add_space(14.0);
         if user_fonts.is_empty() {
             ui.label(
@@ -499,6 +505,10 @@ impl PixtonApp {
 
         if install {
             self.add_user_font();
+            ui.ctx().request_repaint();
+        }
+        if reset {
+            self.reset_fonts();
             ui.ctx().request_repaint();
         }
         if let Some(name) = remove {

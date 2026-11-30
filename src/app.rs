@@ -838,6 +838,24 @@ impl PixtonApp {
         self.fonts_dirty = true;
     }
 
+    /// Сбрасывает роли шрифтов к значениям по умолчанию:
+    /// body — grotesk, display — doto, brand — doto.
+    pub fn reset_fonts(&mut self) {
+        if self.prefs.font_body == crate::data::DEFAULT_FONT_BODY
+            && self.prefs.font_display == crate::data::DEFAULT_FONT_DISPLAY
+            && self.prefs.font_brand == crate::data::DEFAULT_FONT_BRAND
+        {
+            self.notify("ШРИФТЫ УЖЕ ПО УМОЛЧАНИЮ");
+            return;
+        }
+        self.prefs.font_body = crate::data::DEFAULT_FONT_BODY.to_string();
+        self.prefs.font_display = crate::data::DEFAULT_FONT_DISPLAY.to_string();
+        self.prefs.font_brand = crate::data::DEFAULT_FONT_BRAND.to_string();
+        self.save_prefs();
+        self.fonts_dirty = true;
+        self.notify("ШРИФТЫ СБРОШЕНЫ");
+    }
+
     pub fn saved_online(&self, online_id: &str) -> Option<&Track> {
         self.tracks
             .iter()

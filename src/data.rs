@@ -524,6 +524,11 @@ pub fn format_total(ms: i64) -> String {
     }
 }
 
+/// Шрифты по умолчанию для ролей body / display / brand.
+pub const DEFAULT_FONT_BODY: &str = "grotesk";
+pub const DEFAULT_FONT_DISPLAY: &str = "doto";
+pub const DEFAULT_FONT_BRAND: &str = "doto";
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
@@ -576,9 +581,9 @@ impl Default for Prefs {
             palette: crate::theme::Palette::default().colors(),
             custom_presets: Vec::new(),
             language: "en".into(),
-            font_body: "grotesk".into(),
-            font_display: "doto".into(),
-            font_brand: "doto".into(),
+            font_body: DEFAULT_FONT_BODY.into(),
+            font_display: DEFAULT_FONT_DISPLAY.into(),
+            font_brand: DEFAULT_FONT_BRAND.into(),
             fx_speed: 1.0,
             fx_eq_preset: "FLAT".into(),
             fx_eq_bands: vec![0; 7],
