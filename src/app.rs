@@ -2793,11 +2793,11 @@ impl PixtonApp {
             Action::ExportThemes => {
                 if let Some(path) = rfd::FileDialog::new()
                     .set_title(tr(self.lang, "Экспорт тем").to_string())
-                    .set_file_name("pixton-themes.txt")
-                    .add_filter("Текст", &["txt"])
+                    .set_file_name("pixtone-themes.txt")
+                    .add_filter("Темы PIXTONE", &["txt", "json"])
                     .save_file()
                 {
-                    match std::fs::write(&path, self.theme.export_text()) {
+                    match std::fs::write(&path, self.theme.export_json()) {
                         Ok(_) => self.notify("ТЕМЫ ЭКСПОРТИРОВАНЫ"),
                         Err(_) => self.notify("НЕ УДАЛОСЬ ЭКСПОРТИРОВАТЬ"),
                     }
@@ -2806,15 +2806,16 @@ impl PixtonApp {
             Action::ImportThemes => {
                 if let Some(path) = rfd::FileDialog::new()
                     .set_title(tr(self.lang, "Импорт тем").to_string())
-                    .add_filter("Текст", &["txt"])
+                    .add_filter("Темы PIXTONE", &["txt", "json"])
                     .pick_file()
                 {
                     if let Ok(text) = std::fs::read_to_string(path) {
-                        // Поддерживаем и новый .txt, и старый .json.
+                        // Сначала канонический JSON (pixtone-themes.txt), затем
+                        // старый текстовый формат с блоками THEME.
                         let result = self
                             .theme
-                            .import_text(&text)
-                            .or_else(|_| self.theme.import_json(&text));
+                            .import_json(&text)
+                            .or_else(|_| self.theme.import_text(&text));
                         match result {
                             Ok((added, skipped)) => {
                                 self.prefs.custom_presets = self.theme.custom.clone();

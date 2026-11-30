@@ -334,17 +334,23 @@ impl Theme {
         }
     }
 
-    /// Старый JSON-экспорт (оставлен для совместимости импорта).
-    #[allow(dead_code)]
+    /// Канонический JSON-экспорт: тот же формат, что читает `pixtone-themes.txt`.
     pub fn export_json(&self) -> String {
         let themes: Vec<serde_json::Value> = self
             .custom
             .iter()
             .map(|p| {
-                serde_json::json!({
-                    "name": p.name,
-                    "colors": p.colors.iter().map(|c| format!("#FF{:06X}", c)).collect::<Vec<_>>(),
-                })
+                let colors = serde_json::json!({
+                    "background": argb_hex(p.colors[0]),
+                    "surface": argb_hex(p.colors[1]),
+                    "surfaceHigh": argb_hex(p.colors[2]),
+                    "text": argb_hex(p.colors[3]),
+                    "gray": argb_hex(p.colors[4]),
+                    "dim": argb_hex(p.colors[5]),
+                    "line": argb_hex(p.colors[6]),
+                    "accent": argb_hex(p.colors[7]),
+                });
+                serde_json::json!({ "name": p.name, "colors": colors })
             })
             .collect();
         serde_json::to_string_pretty(&serde_json::json!({
@@ -357,6 +363,8 @@ impl Theme {
     }
 
     /// Текстовый экспорт: заголовок, затем блоки `THEME <имя>` и по строке цвета.
+    /// Оставлен ради обратной совместимости и тестов; приложение экспортирует JSON.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn export_text(&self) -> String {
         let mut out = String::new();
         out.push_str("# PIXTONE THEMES\n");
@@ -454,6 +462,7 @@ impl Theme {
     }
 
     pub fn import_json(&mut self, text: &str) -> Result<(usize, usize), String> {
+        let text = text.trim_start_matches('\u{feff}');
         let value: serde_json::Value =
             serde_json::from_str(text).map_err(|_| "В файле не найдены темы".to_string())?;
         let list = value
@@ -468,26 +477,11 @@ impl Theme {
                 .and_then(|v| v.as_str())
                 .unwrap_or("PRESET")
                 .chars()
-                .take(28)
+                .take(NAME_LIMIT)
                 .collect::<String>();
-            let Some(colors) = item.get("colors").and_then(|v| v.as_array()) else {
+            let Some(parsed) = parse_colors(item.get("colors")) else {
                 continue;
             };
-            if colors.len() < 8 {
-                continue;
-            }
-            let mut parsed = [0u32; 8];
-            let mut ok = true;
-            for (slot, value) in parsed.iter_mut().enumerate() {
-                let Some(color) = colors[slot].as_str().and_then(parse_argb) else {
-                    ok = false;
-                    break;
-                };
-                *value = color;
-            }
-            if !ok {
-                continue;
-            }
             if self
                 .custom
                 .iter()
@@ -518,6 +512,51 @@ impl Theme {
         }
         Ok((added, skipped))
     }
+}
+
+/// Максимальная длина имени темы (как в редакторе).
+const NAME_LIMIT: usize = 28;
+
+/// Цвет как `#AARRGGBB`.
+fn argb_hex(rgb: u32) -> String {
+    format!("#FF{:06X}", rgb & 0x00FF_FFFF)
+}
+
+/// Порядок ключей в объекте `colors` совпадает с индексами палитры.
+const COLOR_KEYS: [&str; 8] = [
+    "background",
+    "surface",
+    "surfaceHigh",
+    "text",
+    "gray",
+    "dim",
+    "line",
+    "accent",
+];
+
+/// Читает `colors` темы: объект с именованными ключами (канон) или
+/// устаревший массив из 8 строк.
+fn parse_colors(value: Option<&serde_json::Value>) -> Option<[u32; 8]> {
+    let value = value?;
+    let mut parsed = [0u32; 8];
+    if let Some(object) = value.as_object() {
+        for (slot, key) in COLOR_KEYS.iter().enumerate() {
+            let color = object
+                .get(*key)
+                .and_then(|v| v.as_str())
+                .and_then(parse_argb)?;
+            parsed[slot] = color;
+        }
+        return Some(parsed);
+    }
+    let array = value.as_array()?;
+    if array.len() < 8 {
+        return None;
+    }
+    for (slot, item) in parsed.iter_mut().enumerate() {
+        *item = array[slot].as_str().and_then(parse_argb)?;
+    }
+    Some(parsed)
 }
 
 fn parse_argb(raw: &str) -> Option<u32> {
@@ -697,5 +736,104 @@ mod tests {
         let (added, _) = theme.import_text(&text).expect("импорт должен пройти");
         assert_eq!(added, 2);
         assert_eq!(theme.custom.len(), 2);
+    }
+
+    /// Реальный формат `pixtone-themes.txt`: `colors` — объект с ключами.
+    const PIXTONE_THEMES: &str = r##"{
+  "app": "PIXTONE",
+  "kind": "theme-presets",
+  "version": 1,
+  "themes": [
+    {
+      "name": "MY PRESET 1",
+      "colors": {
+        "background": "#FF000000",
+        "surface": "#FF0A0A0A",
+        "surfaceHigh": "#FF141414",
+        "text": "#FFF255F2",
+        "gray": "#FF8B8B8B",
+        "dim": "#FF5C5C5C",
+        "line": "#FF272727",
+        "accent": "#FFD71921"
+      }
+    },
+    {
+      "name": "Halloween",
+      "colors": {
+        "background": "#FF050517",
+        "surface": "#FF0D0D21",
+        "surfaceHigh": "#FF16162E",
+        "text": "#FFEFC88B",
+        "gray": "#FF6B6B8F",
+        "dim": "#FFA38D6B",
+        "line": "#FF262642",
+        "accent": "#FFCF5C36"
+      }
+    },
+    {
+      "name": "MY PRESET 3",
+      "colors": {
+        "background": "#FF380517",
+        "surface": "#FF0D0D21",
+        "surfaceHigh": "#FF16162E",
+        "text": "#FF39C88B",
+        "gray": "#FF6B6B8F",
+        "dim": "#FFA38D6B",
+        "line": "#FF262642",
+        "accent": "#FFCF5C36"
+      }
+    }
+  ]
+}"##;
+
+    #[test]
+    fn imports_named_color_object() {
+        let mut theme = Theme::default();
+        let (added, skipped) = theme
+            .import_json(PIXTONE_THEMES)
+            .expect("импорт должен пройти");
+        assert_eq!(added, 3);
+        assert_eq!(skipped, 0);
+        assert_eq!(theme.custom.len(), 3);
+        assert_eq!(theme.custom[0].name, "MY PRESET 1");
+        assert_eq!(
+            theme.custom[0].colors,
+            [0x000000, 0x0A0A0A, 0x141414, 0xF255F2, 0x8B8B8B, 0x5C5C5C, 0x272727, 0xD71921,]
+        );
+        assert_eq!(theme.custom[1].name, "Halloween");
+    }
+
+    #[test]
+    fn json_roundtrip_is_named_object() {
+        let source = theme_with_one();
+        let json = source.export_json();
+        assert!(json.contains("\"surfaceHigh\""));
+        assert!(json.contains("\"accent\": \"#FFFF3B30\""));
+        let mut target = Theme::default();
+        let (added, _) = target.import_json(&json).expect("импорт должен пройти");
+        assert_eq!(added, 1);
+        assert_eq!(target.custom[0].colors, source.custom[0].colors);
+    }
+
+    #[test]
+    fn imports_legacy_color_array() {
+        let legacy = r##"{
+            "app": "PIXTONE", "kind": "theme-presets", "version": 1,
+            "themes": [{ "name": "OLD", "colors": [
+                "#FF111111", "#FF222222", "#FF333333", "#FF444444",
+                "#FF555555", "#FF666666", "#FF777777", "#FF888888"
+            ] }]
+        }"##;
+        let mut theme = Theme::default();
+        let (added, _) = theme.import_json(legacy).expect("импорт должен пройти");
+        assert_eq!(added, 1);
+        assert_eq!(theme.custom[0].colors[7], 0x888888);
+    }
+
+    #[test]
+    fn imports_json_with_bom() {
+        let json = format!("\u{feff}{}", theme_with_one().export_json());
+        let mut theme = Theme::default();
+        assert!(theme.import_json(&json).is_ok());
     }
 }
