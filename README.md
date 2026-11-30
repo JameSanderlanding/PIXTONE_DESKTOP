@@ -31,37 +31,35 @@ PIXTONE plays the music stored on your computer. Just a folder, a queue and an i
 
 ## 01 — Screenshots
 
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="docs/1.png" alt="Library" width="320"><br>
-      <sub><b>01</b> · LIBRARY</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/2.png" alt="Player" width="320"><br>
-      <sub><b>02</b> · PLAYER</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/3.png" alt="Lyrics" width="320"><br>
-      <sub><b>03</b> · LYRICS</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <img src="docs/4.png" alt="Themes" width="320"><br>
-      <sub><b>04</b> · THEMES</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/5.png" alt="Licenses" width="320"><br>
-      <sub><b>05</b> · LICENSE</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/6.png" alt="Settings" width="320"><br>
-      <sub><b>06</b> · SETTINGS</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/1.png" alt="Library" width="880"><br>
+  <sub><b>01</b> · LIBRARY</sub>
+</p>
 
+<p align="center">
+  <img src="docs/2.png" alt="Player" width="880"><br>
+  <sub><b>02</b> · PLAYER</sub>
+</p>
+
+<p align="center">
+  <img src="docs/3.png" alt="Lyrics" width="880"><br>
+  <sub><b>03</b> · LYRICS</sub>
+</p>
+
+<p align="center">
+  <img src="docs/4.png" alt="Themes" width="880"><br>
+  <sub><b>04</b> · THEMES</sub>
+</p>
+
+<p align="center">
+  <img src="docs/5.png" alt="Licenses" width="880"><br>
+  <sub><b>05</b> · LICENSE</sub>
+</p>
+
+<p align="center">
+  <img src="docs/6.png" alt="Settings" width="880"><br>
+  <sub><b>06</b> · SETTINGS</sub>
+</p>
 
 ---
 
